@@ -54,8 +54,7 @@ function drawMap() {
 	const context = $("map").getContext("2d");
 	const wanted = floorId;
 	context.clearRect(0, 0, WIDTH, HEIGHT);
-	$("status").textContent = floor.tiles ? "" :
-		floor.credit ? `No map shown: it is by ${floor.credit}. The route is drawn on its own.` : "No map for this floor.";
+	$("status").textContent = floor.tiles ? "" : "No map for this floor yet. The route is drawn on its own.";
 	(floor.tiles || []).forEach((id, i) => {
 		loadTile(id).then((tile) => {
 			if (floorId === wanted) context.drawImage(tile, (i % 4) * TILE, Math.floor(i / 4) * TILE);

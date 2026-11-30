@@ -59,9 +59,7 @@ for _, dungeon in ipairs(DR.Dungeons) do
 			local info = { name = floor.name }
 			-- Floors with an image are Santiago Reyes's maps, which are not ours to publish: they
 			-- get no map here, and nothing from the addon's maps folder is ever copied.
-			if floor.image then
-				info.credit = floor.credit
-			elseif floor.tiles then
+			if floor.tiles and not floor.image then
 				info.tiles = floor.tiles
 				for _, tile in ipairs(floor.tiles) do
 					assert(type(tile) == "number", "tile ids must be numbers")
