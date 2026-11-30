@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Forever Dungeon Routes</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header>
+		<h1>Forever Dungeon Routes</h1>
+		<select id="dungeon" aria-label="Dungeon"></select>
+	</header>
+	<main>
+		<section>
+			<nav id="floors"></nav>
+			<div id="view">
+				<div id="stage">
+					<canvas id="map" width="1002" height="668"></canvas>
+					<svg id="overlay" viewBox="0 0 1002 668"></svg>
+				</div>
+			</div>
+			<p id="status" role="status"></p>
+		</section>
+		<aside>
+			<ol id="stops"></ol>
+			<ul id="notes"></ul>
+			<p id="source"></p>
+		</aside>
+	</main>
+	<footer>
+		<p>Routes and tips from the <a href="https://www.curseforge.com/wow/addons/forever-dungeon-routes">Forever Dungeon Routes</a>
+		addon by Checkov23 (<a href="UPSTREAM-LICENSE.txt">MIT license</a>); see its
+		<a href="https://github.com/Checkov23/ForeverDungeonRoutes#credits">credits</a> for the guides behind them.</p>
+		<p>Classic map art by Blizzard Entertainment. New dungeon maps are by Santiago Reyes,
+		<a href="https://asguevara433.wixsite.com/srmaps">Atlas de Azeroth: Forever</a>, and are not shown here.</p>
+		<p>An unofficial fan page, not affiliated with Blizzard Entertainment.</p>
+	</footer>
+	<script src="app.js"></script>
+</body>
+</html>

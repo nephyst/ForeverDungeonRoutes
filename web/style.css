@@ -1,0 +1,30 @@
+body { margin: 0; padding: 0 16px 16px; background: #15130f; color: #e8e0cf; font: 15px/1.4 system-ui, sans-serif; }
+a { color: #e6b955; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+h1 { font-size: 20px; color: #ffd100; }
+select, button { font: inherit; color: inherit; background: #2a261e; border: 1px solid #55492f; border-radius: 4px; padding: 6px 10px; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: #6b551d; }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 16px; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#view { position: relative; overflow: hidden; aspect-ratio: 1002 / 668; background: #000; border: 1px solid #55492f; touch-action: none; cursor: grab; }
+#stage { position: absolute; inset: 0; transform-origin: 0 0; }
+#map, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#status, #source, footer { color: #a49b87; font-size: 13px; }
+.casing, .main, .side { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.casing { stroke: #000; stroke-width: 7; }
+.main { stroke: #ffd100; stroke-width: 4; }
+.side { stroke: #7fd4ff; stroke-width: 3; stroke-dasharray: 7 6; }
+.marker { cursor: pointer; }
+.marker circle { stroke: #000; stroke-width: 2; fill: #c0392b; }
+.marker.optional circle { fill: #2c6fbb; }
+.marker.rare circle { fill: #8e8e96; }
+.marker.note circle { fill: #3d8b40; }
+.marker.link circle { fill: #7d4fa8; }
+.marker.selected circle { stroke: #fff; stroke-width: 4; }
+.marker text { fill: #fff; font: bold 14px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+aside ol, aside ul { list-style: none; margin: 0 0 12px; padding: 0; }
+aside li button { display: block; width: 100%; text-align: left; margin-bottom: 4px; }
+aside li small { display: block; color: #c9c0ab; }
+aside li button.selected { border-color: #ffd100; }
