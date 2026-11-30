@@ -22,6 +22,7 @@ nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .marker.rare circle { fill: #8e8e96; }
 .marker.note circle { fill: #3d8b40; }
 .marker.link circle { fill: #7d4fa8; }
+.marker.arrow text { font-size: 19px; }
 .marker.selected circle { stroke: #fff; stroke-width: 4; }
 .marker text { fill: #fff; font: bold 14px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 aside ol, aside ul { list-style: none; margin: 0 0 12px; padding: 0; }

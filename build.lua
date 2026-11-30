@@ -1,4 +1,5 @@
--- Turns the addon's data files into data.json, and lists the map tiles the site needs.
+-- Turns the addon's data files into data.json, and lists the textures the site needs: the map tiles
+-- (tiles.txt, shipped with the addon) and the game's minimap pictures (minimaps.txt, not shipped).
 -- Usage: luajit build.lua <ForeverDungeonRoutes addon folder> <output folder>
 local src, out = arg[1], arg[2]
 assert(src and out, "usage: luajit build.lua <addon folder> <output folder>")
@@ -6,7 +7,7 @@ assert(src and out, "usage: luajit build.lua <addon folder> <output folder>")
 -- The data files are code from another repository: run them as text only, with nothing but pairs
 -- and ipairs in reach.
 local DR = { Rooms = {}, Floors = {} }
-for _, name in ipairs({ "Dungeons", "Floors", "Pictures", "DefaultRoutes" }) do
+for _, name in ipairs({ "Dungeons", "Floors", "Pictures", "DefaultRoutes", "Minimaps" }) do
 	local file = assert(io.open(src .. "/Data/" .. name .. ".lua", "rb"))
 	local code = file:read("*a")
 	file:close()
@@ -37,7 +38,12 @@ local function picker(keys)
 end
 
 local data = { dungeons = {}, floors = {} }
-local tiles = {}
+local tiles, minimaps = {}, {}
+
+local function want(set, id)
+	assert(type(id) == "number" and id > 0 and id % 1 == 0, "texture ids must be whole numbers")
+	set[id] = true
+end
 
 for _, dungeon in ipairs(DR.Dungeons) do
 	local route = DR.DefaultRoutes[dungeon.key]
@@ -58,12 +64,19 @@ for _, dungeon in ipairs(DR.Dungeons) do
 		if floor then
 			local info = { name = floor.name }
 			-- Floors with an image are Santiago Reyes's maps, which are not ours to publish: they
-			-- get no map here, and nothing from the addon's maps folder is ever copied.
+			-- show the game's minimap pictures instead (where the game has any), and nothing from the
+			-- addon's maps folder is ever copied.
 			if floor.tiles and not floor.image then
 				info.tiles = floor.tiles
 				for _, tile in ipairs(floor.tiles) do
-					assert(type(tile) == "number", "tile ids must be numbers")
-					tiles[tile] = true
+					want(tiles, tile)
+				end
+			elseif DR.MinimapArt[id] then
+				-- { file, x, y, width, height, 8 texture coordinates, draw level }
+				info.minimap = DR.MinimapArt[id]
+				for _, piece in ipairs(info.minimap) do
+					assert(#piece == 14, "unexpected minimap piece")
+					want(minimaps, piece[1])
 				end
 			end
 			data.floors[tostring(id)] = info
@@ -108,13 +121,18 @@ local function write(name, text)
 	file:close()
 end
 
-local ids = {}
-for id in pairs(tiles) do
-	ids[#ids + 1] = id
+local function writeIds(name, set)
+	local ids = {}
+	for id in pairs(set) do
+		ids[#ids + 1] = id
+	end
+	table.sort(ids)
+	-- binary mode, so the lines end in \n on Windows too
+	write(name, table.concat(ids, "\n") .. "\n")
+	return #ids
 end
-table.sort(ids)
 
 assert(#data.dungeons > 0, "no dungeons found")
 write("data.json", json(data))
-write("tiles.txt", table.concat(ids, "\n") .. "\n")
-print(#data.dungeons .. " dungeons, " .. #ids .. " map tiles")
+print(#data.dungeons .. " dungeons, " .. writeIds("tiles.txt", tiles) .. " map tiles, "
+	.. writeIds("minimaps.txt", minimaps) .. " minimap pictures")

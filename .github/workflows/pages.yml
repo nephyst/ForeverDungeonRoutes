@@ -30,6 +30,11 @@ jobs:
           path: upstream
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y luajit
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: minimaps-${{ hashFiles('upstream/ForeverDungeonRoutes/Data/Minimaps.lua') }}
+          restore-keys: minimaps-
       - run: bash build.sh upstream
       - uses: actions/upload-pages-artifact@v3
         with:

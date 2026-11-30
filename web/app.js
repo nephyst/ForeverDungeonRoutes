@@ -54,12 +54,38 @@ function drawMap() {
 	const context = $("map").getContext("2d");
 	const wanted = floorId;
 	context.clearRect(0, 0, WIDTH, HEIGHT);
-	$("status").textContent = floor.tiles ? "" : "No map for this floor yet. The route is drawn on its own.";
+	$("status").textContent = floor.tiles || floor.minimap ? "" : "No map for this floor yet. The route is drawn on its own.";
+	const failed = (error) => { $("status").textContent = `Map failed to load (${error.message}).`; };
 	(floor.tiles || []).forEach((id, i) => {
 		loadTile(id).then((tile) => {
 			if (floorId === wanted) context.drawImage(tile, (i % 4) * TILE, Math.floor(i / 4) * TILE);
-		}).catch((error) => { $("status").textContent = `Map failed to load (${error.message}).`; });
+		}).catch(failed);
 	});
+	// Minimap pieces overlap, so they are drawn together once all are here, lower levels first.
+	const pieces = [...(floor.minimap || [])].sort((a, b) => a[13] - b[13]);
+	Promise.all(pieces.map((piece) => loadTile(piece[0]))).then((textures) => {
+		if (floorId === wanted) pieces.forEach((piece, i) => drawPiece(context, textures[i], piece));
+	}).catch(failed);
+}
+
+// A piece fills its box with a possibly turned part of its texture: the last values are the texture
+// coordinates (0..1) found at the box's upper left, lower left, upper right and lower right corners.
+function drawPiece(context, texture, [, x, y, width, height, ulx, uly, llx, lly, urx, ury]) {
+	// From the box (0..1 across and down) to texture pixels...
+	const toTexture = new DOMMatrix([
+		(urx - ulx) * texture.width, (ury - uly) * texture.height,
+		(llx - ulx) * texture.width, (lly - uly) * texture.height,
+		ulx * texture.width, uly * texture.height,
+	]);
+	// ...turned around, and then onto the box's place on the map.
+	const toMap = new DOMMatrix([width, 0, 0, height, x, y]).multiply(toTexture.inverse());
+	context.save();
+	context.beginPath();
+	context.rect(x, y, width, height);
+	context.clip();
+	context.setTransform(toMap);
+	context.drawImage(texture, 0, 0);
+	context.restore();
 }
 
 const onFloor = (item, id) => item.floor === id || (item.alt || []).includes(id);
@@ -100,8 +126,10 @@ function drawOverlay() {
 		}
 	}
 	for (const link of route.links.filter((l) => l.floor === floorId)) {
-		const name = link.label || data.floors[link.to]?.name || "another floor";
-		addMarker(link, "link", "»", `To ${name}`, () => showFloor(link.to));
+		// The addon labels a change "^" (up), "v" (down), "P" (portal) or with a letter that pairs its two ends.
+		const [icon, way] = { "^": ["↑", "Up"], v: ["↓", "Down"], P: ["P", "Portal"] }[link.label] || [link.label || "»", "Way"];
+		const title = `${way} to ${data.floors[link.to]?.name || "another floor"}`;
+		addMarker(link, link.label === "^" || link.label === "v" ? "link arrow" : "link", icon, title, () => showFloor(link.to));
 	}
 	route.notes.forEach((note, i) => {
 		if (onFloor(note, floorId)) addMarker(note, selected === `note${i}` ? "note selected" : "note", "!", note.text, () => select(`note${i}`));
